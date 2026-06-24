@@ -1,0 +1,44 @@
+name: Fill RE Garrison forms
+
+# Runs on a schedule AND on demand (the "Run workflow" button in the Actions tab).
+on:
+  schedule:
+    - cron: "0 13 * * *"        # 13:00 UTC daily — change as needed
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Max leads this run (blank = all)"
+        required: false
+        default: ""
+      all:
+        description: "Include non-qualified RE Garrison rows? (true/false)"
+        required: false
+        default: "false"
+      submit:
+        description: "Actually submit? (true/false)"
+        required: false
+        default: "true"
+
+jobs:
+  fill:
+    runs-on: ubuntu-latest      # Chrome is preinstalled on this runner
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run form filler
+        env:
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          HEADLESS: "true"
+          NO_PAUSE: "true"
+          # Manual runs use the inputs above; scheduled runs submit all qualified.
+          SUBMIT: ${{ github.event.inputs.submit || 'true' }}
+          ALL: ${{ github.event.inputs.all || 'false' }}
+          LIMIT: ${{ github.event.inputs.limit || '' }}
+        run: python fill_form.py
