@@ -1,0 +1,16 @@
+{
+  "form_url": "https://dashboard.getdoublenickel.com/short-form/zb1q48b3w",
+
+  "spreadsheet_id": "1IYpnHc_KtydLkxQmB6wM90nan86APhsI8_Mo2E4ZFzY",
+  "worksheet": "Merged",
+  "filter_column": "Source Tab",
+  "filter_value": "RE Garrison",
+  "qualified_only": true,
+
+  "service_account_file": "service_account.json",
+
+  "accept_terms": true,
+  "text_consent": true,
+  "auto_submit": false,
+  "limit": 0
+}

@@ -1,0 +1,33 @@
+# Render blueprint. Deploys the form-filler as a Cron Job:
+#   - runs automatically on the schedule below, AND
+#   - can be run on demand anytime via the "Trigger run" button on the service.
+#
+# After first deploy, set the secret GOOGLE_SERVICE_ACCOUNT_JSON in the Render
+# dashboard (Environment tab): paste the entire contents of your
+# service_account.json as the value. Do NOT commit the key to git.
+services:
+  - type: cron
+    name: re-garrison-form-filler
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    # Schedule (UTC). Example: 13:00 UTC daily. Change as needed, or set to a
+    # rare time and mostly use the manual "Trigger run" button.
+    schedule: "0 13 * * *"
+    # The cron command. Env vars below drive behavior; headless + no-pause come
+    # from the Dockerfile. Use --limit during testing, remove for full runs.
+    dockerCommand: python fill_form.py --submit
+    plan: starter   # 'free' often OOMs headless Chrome; 'starter' is safer
+    envVars:
+      - key: GOOGLE_SERVICE_ACCOUNT_JSON
+        sync: false        # set this secret in the dashboard, not in git
+      - key: SUBMIT
+        value: "true"
+      - key: HEADLESS
+        value: "true"
+      - key: NO_PAUSE
+        value: "true"
+      # Optional knobs:
+      # - key: ALL          # include non-qualified RE Garrison rows too
+      #   value: "true"
+      # - key: LIMIT         # cap leads per run (good for first tests)
+      #   value: "5"

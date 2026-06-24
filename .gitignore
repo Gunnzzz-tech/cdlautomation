@@ -1,0 +1,8 @@
+# NEVER commit the service account key
+service_account.json
+*.json.key
+
+# Python
+.venv/
+__pycache__/
+*.pyc
